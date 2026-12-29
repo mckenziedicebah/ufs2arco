@@ -2,6 +2,7 @@ import logging
 
 import xarray as xr
 
+from ufs2arco.transforms.accum_tp_to_6h import accum_tp_to_6h
 from ufs2arco.transforms.horizontal_regrid import horizontal_regrid
 from ufs2arco.transforms.mappings import get_available_mappings, apply_mappings
 from ufs2arco.transforms.rotate_vectors import rotate_vectors
@@ -20,6 +21,7 @@ class Transformer:
             "horizontal_regrid",
             "mappings",
             "rotate_vectors",
+            "accum_tp_to_6h"
         )
 
     def __init__(self, options):

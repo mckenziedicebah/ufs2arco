@@ -17,6 +17,7 @@ from ufs2arco.log import setup_simple_log
 from ufs2arco.mpi import MPITopology, SerialTopology
 import ufs2arco.sources
 from ufs2arco.transforms import Transformer
+from ufs2arco.transforms.accum_tp_to_6h import accum_tp_to_6h
 import ufs2arco.targets
 from ufs2arco.datamover import DataMover, MPIDataMover
 
@@ -148,6 +149,8 @@ class Driver:
             TargetDataset = ufs2arco.targets.Anemoi
         elif name == "anemoi_inference_with_forcings":
             TargetDataset = ufs2arco.targets.AnemoiInferenceWithForcings
+        elif name == "vx":
+            TargetDataset = ufs2arco.targets.Vx
         else:
             raise NotImplementedError(
                 f"Driver._init_targets: only 'base', 'anemoi', and 'anemoi_inference_with_forcings' are implemented"
@@ -292,6 +295,9 @@ class Driver:
 
         self.report_missing_data(missing_dims)
         self.target.finalize(self.topo)
+        if self.topo.is_root:
+            accum_tp_to_6h(self.store_path)
+        self.topo.barrier()
         self.finalize_attributes()
 
     def patch(self):
@@ -367,6 +373,9 @@ class Driver:
             if len(missing_dims) > 0:
                 # sort it by t0 or time
                 # then convert numpy or pandas types to int/str etc
+                for item in missing_dims:
+                    print(type(item), item)
+
                 missing_dims = sorted(missing_dims, key=_get_time)
                 missing_dims = [_convert_types_to_yaml(d) for d in missing_dims]
 
